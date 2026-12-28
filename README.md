@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Smart Course Routine Generator
 
-## Getting Started
+Pick the course sections you could take, and get every weekly class schedule in which no two classes overlap.
 
-First, run the development server:
+Built with Next.js 16 (App Router), React 19 and MySQL.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Features
+
+- **Choose by section:** select one or more sections per course. Sections that may clash with your selection are marked, and a preview shows the week so far.
+- **Choose by teacher:** select your favourite teachers instead, and all of their sections are used.
+- **Every valid schedule:** a backtracking scheduler tries one section per course and drops a branch as soon as two classes overlap.
+- **Best first:** schedules that end earliest in the day come first. If two end at the same time, the one with fewer days wins.
+
+## Getting started
+
+You need Node.js 20.9 or later and a MySQL or MariaDB server (XAMPP works).
+
+1. Install the dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create the database and import the tables, then the courses:
+
+   ```bash
+   mysql -u root -p -e "CREATE DATABASE smart_routine"
+   mysql -u root -p smart_routine < schema.sql
+   mysql -u root -p smart_routine < real_data.sql
+   ```
+
+   `real_data.sql` deletes the courses, teachers and sections that are already in the tables.
+
+3. Create `.env.local` if your database doesn't use the defaults:
+
+   | Variable | Default | |
+   |---|---|---|
+   | `DB_HOST` | `localhost` | |
+   | `DB_PORT` | `3306` | |
+   | `DB_USER` | `root` | |
+   | `DB_PASSWORD` | empty | |
+   | `DB_NAME` | `smart_routine` | |
+   | `DB_SSL` | off | Set to `true` for a cloud database. The certificate isn't verified. |
+
+4. Start the app and open <http://localhost:3000>:
+
+   ```bash
+   npm run dev
+   ```
+
+## API
+
+| Route | |
+|---|---|
+| `GET /api/courses` | All courses with their sections, teachers, times and rooms |
+| `POST /api/generate` | The schedules for the chosen sections, best first |
+
+`POST /api/generate` takes the section names for each course id:
+
+```json
+{ "selections": { "1": ["A", "B"], "2": ["A"] } }
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Project structure
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Path | |
+|---|---|
+| `lib/scheduler.js` | The scheduler |
+| `lib/db.js` | The MySQL connection |
+| `app/api/` | The API routes |
+| `app/page.js`, `app/teachers/`, `app/routines/` | The section, teacher and result pages |
+| `schema.sql`, `real_data.sql` | The tables and the course data |
